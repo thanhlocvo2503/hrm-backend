@@ -1,12 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { CreateUserDto } from './user.dto';
 
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(email: string, name?: string) {
-    return this.prisma.user.create({ data: { email, name } });
+  create(data: CreateUserDto) {
+    return this.prisma.user.create({ data });
   }
 
   findAll() {

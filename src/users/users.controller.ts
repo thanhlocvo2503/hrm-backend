@@ -1,13 +1,14 @@
 import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 import { UsersService } from './users.service';
+import { CreateUserDto } from './user.dto';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly users: UsersService) {}
 
   @Post()
-  create(@Body() body: { email: string; name?: string }) {
-    return this.users.create(body.email, body.name);
+  create(@Body() body: CreateUserDto) {
+    return this.users.create(body);
   }
 
   @Get()
