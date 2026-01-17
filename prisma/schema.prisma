@@ -15,11 +15,9 @@ model User {
   role         String?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
-  teamId       Int
-  team         Department    @relation(fields: [teamId], references: [id])
+  teamId       Int?
+  Team         Team?         @relation(fields: [teamId], references: [id])
   performances Performance[]
-
-  Team Team @relation(fields: [teamId], references: [id])
 }
 
 model Department {
@@ -27,7 +25,6 @@ model Department {
   name        String
   description String
   teams       Team[]
-  User        User[]
 }
 
 model Team {
