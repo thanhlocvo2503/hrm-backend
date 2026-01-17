@@ -8,6 +8,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 
 // Services
 import { JobDescriptionsService } from './jobDescriptions.service';
@@ -19,6 +20,7 @@ import {
   UpdateJobDescriptionDto,
 } from './jobDescriptions.dto';
 
+@ApiTags('Job Descriptions')
 @Controller('job-descriptions')
 export class JobDescriptionsController {
   constructor(private readonly jobDescriptions: JobDescriptionsService) {}

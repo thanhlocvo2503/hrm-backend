@@ -7,6 +7,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 
 // Services
 import { PerformancesService } from './performances.service';
@@ -18,6 +19,7 @@ import {
   UpdatePerformanceDto,
 } from './performances.dto';
 
+@ApiTags('Performances')
 @Controller('performances')
 export class PerformancesController {
   constructor(private readonly performances: PerformancesService) {}

@@ -14,7 +14,7 @@ import {
 export class PerformancesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll({ search = '', user = 1, page = 1, limit = 10 }: QueryDto) {
+  async findAll({ search = '', user, page = 1, limit = 10 }: QueryDto) {
     let where = {};
 
     if (search) where = { taskName: { contains: search } };
