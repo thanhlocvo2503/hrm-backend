@@ -8,9 +8,60 @@ datasource db {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  name         String?
+  phone        String?
+  role         String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  teamId       Int
+  team         Department    @relation(fields: [teamId], references: [id])
+  performances Performance[]
+
+  Team Team @relation(fields: [teamId], references: [id])
+}
+
+model Department {
+  id          Int    @id @default(autoincrement())
+  name        String
+  description String
+  teams       Team[]
+  User        User[]
+}
+
+model Team {
+  id             Int             @id @default(autoincrement())
+  name           String
+  description    String?
+  departmentId   Int
+  department     Department      @relation(fields: [departmentId], references: [id])
+  jobDescription JobDescription?
+  users          User[]
+}
+
+model Performance {
+  id                   Int       @id @default(autoincrement())
+  taskName             String
+  taskDescription      String?
+  assignDate           DateTime?
+  estimateCompleteDate DateTime?
+  completeDate         DateTime?
+  userId               Int
+  user                 User      @relation(fields: [userId], references: [id])
+}
+
+model JobDescription {
+  id          Int     @id @default(autoincrement())
+  description String?
+  fileUrl     String
+  teamId      Int     @unique
+  team        Team    @relation(fields: [teamId], references: [id])
+}
+
+model Contract {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String?
+  fileUrl     String
 }
