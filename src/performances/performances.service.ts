@@ -1,0 +1,77 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+// Services
+import { PrismaService } from '../prisma/prisma.service';
+
+// Dto
+import {
+  CreatePerformanceDto,
+  QueryDto,
+  UpdatePerformanceDto,
+} from './performances.dto';
+
+@Injectable()
+export class PerformancesService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findAll({ search = '', user = 1, page = 1, limit = 10 }: QueryDto) {
+    let where = {};
+
+    if (search) where = { taskName: { contains: search } };
+    if (user) where = { userId: user };
+    if (page < 1) page = 1;
+    if (limit < 1) limit = 10;
+
+    const skip = (page - 1) * limit;
+
+    const [data, count] = await Promise.all([
+      this.prisma.performance.findMany({ where, skip, take: limit }),
+      this.prisma.performance.count({ where, skip, take: limit }),
+    ]);
+
+    return { data, pagination: { page, limit, totalRecords: count } };
+  }
+
+  async create(data: CreatePerformanceDto) {
+    const payload = {
+      ...data,
+      ...(data.assignDate && { assignDate: new Date(data.assignDate) }),
+      ...(data.estimateCompleteDate && {
+        estimateCompleteDate: new Date(data.estimateCompleteDate),
+      }),
+      ...(data.completeDate && { completeDate: new Date(data.completeDate) }),
+    };
+
+    return await this.prisma.performance.create({ data: payload });
+  }
+
+  async findOne(id: number) {
+    const data = await this.prisma.performance.findUnique({ where: { id } });
+
+    if (!data) throw new NotFoundException('Job description not found');
+
+    return data;
+  }
+
+  async update(id: number, data: UpdatePerformanceDto) {
+    const dataExists = await this.prisma.performance.findUnique({
+      where: { id },
+    });
+
+    if (!dataExists) throw new NotFoundException('Job description not found');
+
+    const payload = {
+      ...data,
+      ...(data.assignDate && { assignDate: new Date(data.assignDate) }),
+      ...(data.estimateCompleteDate && {
+        estimateCompleteDate: new Date(data.estimateCompleteDate),
+      }),
+      ...(data.completeDate && { completeDate: new Date(data.completeDate) }),
+    };
+
+    return this.prisma.performance.update({
+      where: { id },
+      data: payload,
+    });
+  }
+}
