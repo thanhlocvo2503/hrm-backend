@@ -1,10 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UserListResponseDto, UserResponseDto } from './dto/user-response.dto';
 import { plainToInstance } from 'class-transformer';
-import { QueryUserDto } from './dto/query-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import {
+  CreateUserDto,
+  UserResponseDto,
+  UpdateUserDto,
+  QueryUserDto,
+  UserListResponseDto,
+} from './user.dto';
 
 @Injectable()
 export class UsersService {
@@ -39,7 +42,7 @@ export class UsersService {
       }),
     };
 
-    const [users, total] = await this.prisma.$transaction([
+    const [users, total] = await Promise.all([
       this.prisma.user.findMany({
         where,
         skip: (page - 1) * limit,
@@ -63,6 +66,11 @@ export class UsersService {
 
   async findOne(id: number): Promise<UserResponseDto> {
     const user = await this.prisma.user.findUnique({ where: { id } });
+
+    if (!user) {
+      throw new NotFoundException('Team not found');
+    }
+
     return plainToInstance(UserResponseDto, user, {
       excludeExtraneousValues: true,
     });
