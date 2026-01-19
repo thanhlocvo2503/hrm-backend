@@ -22,6 +22,7 @@ export class TeamsService {
     return await this.prisma.team.update({
       where: { id },
       data: dto,
+      select: { id: true },
     });
   }
 
@@ -45,9 +46,7 @@ export class TeamsService {
         take: limit,
         orderBy: { id: 'desc' },
         include: {
-          department: true,
-          jobDescription: true,
-          users: true,
+          department: { select: { id: true, name: true } },
         },
       }),
       this.prisma.team.count({ where }),

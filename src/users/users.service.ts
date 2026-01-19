@@ -16,11 +16,12 @@ export class UsersService {
       select: { id: true },
     });
 
-    if (!dataExists) throw new NotFoundException('Usser not found');
+    if (!dataExists) throw new NotFoundException('User not found');
 
     return await this.prisma.user.update({
       where: { id },
       data: dto,
+      select: { id: true },
     });
   }
 
