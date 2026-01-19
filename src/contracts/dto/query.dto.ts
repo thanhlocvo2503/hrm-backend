@@ -1,9 +1,13 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsOptional, IsString } from 'class-validator';
+import { IsIn, IsOptional, IsString } from 'class-validator';
+export enum OrderEnum {
+  asc = 'asc',
+  desc = 'desc',
+}
 export class QueryDto {
   @ApiPropertyOptional({
     description: 'Tìm kiếm theo tên',
-    example: 'bao',
+    example: 'hợp đồng',
   })
   @IsString()
   @IsOptional()
@@ -22,4 +26,11 @@ export class QueryDto {
   })
   @IsOptional()
   limit: number;
+  @ApiPropertyOptional({
+    enum: ['asc', 'desc'],
+    default: 'asc',
+  })
+  @IsOptional()
+  @IsIn(['asc', 'desc'])
+  order?: 'asc' | 'desc' = 'asc';
 }

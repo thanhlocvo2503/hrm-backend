@@ -21,6 +21,7 @@ export class ContractsService {
       where,
       skip,
       take,
+      orderBy: { name: query.order },
     });
   }
 

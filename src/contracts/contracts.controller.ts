@@ -29,6 +29,7 @@ export class ContractsController {
       name: query.name,
       page: Number(query.page),
       limit: Number(query.limit),
+      order: query.order,
     });
   }
 
