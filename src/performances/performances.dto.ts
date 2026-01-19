@@ -51,6 +51,14 @@ export class CreatePerformanceDto {
   completeDate: string;
 
   @ApiPropertyOptional({
+    description: 'Nhập hệ số task',
+    example: 1,
+  })
+  @IsNumber()
+  @IsOptional()
+  efficiency: number;
+
+  @ApiPropertyOptional({
     description: 'Nhập trạng thái task',
     example: 'Completed',
   })

@@ -10,6 +10,7 @@ import {
   UpdatePerformanceDto,
 } from './performances.dto';
 import { Prisma } from '@prisma/client';
+import { taskPerformance } from 'src/common/converter';
 
 @Injectable()
 export class PerformancesService {
@@ -31,7 +32,10 @@ export class PerformancesService {
       this.prisma.performance.count({ where, skip, take: limit }),
     ]);
 
-    return { data, pagination: { page, limit, totalRecords: count } };
+    return {
+      data,
+      pagination: { page, limit, totalRecords: count },
+    };
   }
 
   async create(data: CreatePerformanceDto) {
@@ -42,6 +46,12 @@ export class PerformancesService {
         estimateCompleteDate: new Date(data.estimateCompleteDate),
       }),
       ...(data.completeDate && { completeDate: new Date(data.completeDate) }),
+      efficiency:
+        taskPerformance(
+          data.assignDate,
+          data.estimateCompleteDate,
+          data.completeDate,
+        ) || 0,
     };
 
     return await this.prisma.performance.create({ data: payload });
@@ -76,5 +86,30 @@ export class PerformancesService {
       data: payload,
       select: { id: true },
     });
+  }
+
+  async delete(id: number) {
+    return this.prisma.performance.delete({ where: { id } });
+  }
+
+  async totalEfficiency() {
+    const [total, count] = await Promise.all([
+      this.prisma.performance.aggregate({
+        where: {
+          completeDate: { not: null },
+        },
+        _sum: {
+          efficiency: true,
+        },
+      }),
+
+      this.prisma.performance.count(),
+    ]);
+
+    return {
+      total: total._sum.efficiency || 0,
+      count,
+      averagePerformance: total._sum.efficiency / count || 0,
+    };
   }
 }

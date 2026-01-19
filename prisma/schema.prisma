@@ -45,6 +45,7 @@ model Performance {
   assignDate           DateTime?
   estimateCompleteDate DateTime?
   completeDate         DateTime?
+  efficiency           Int?
   userId               Int?
   user                 User?      @relation(fields: [userId], references: [id])
 }

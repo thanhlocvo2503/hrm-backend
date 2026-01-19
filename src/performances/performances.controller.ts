@@ -1,8 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -29,8 +31,13 @@ export class PerformancesController {
     return await this.performances.findAll(query);
   }
 
+  @Get('total-efficiency')
+  async totalEfficiency() {
+    return await this.performances.totalEfficiency();
+  }
+
   @Get(':id')
-  async findOne(@Param('id') id: number) {
+  async findOne(@Param('id', ParseIntPipe) id: number) {
     return await this.performances.findOne(id);
   }
 
@@ -40,7 +47,15 @@ export class PerformancesController {
   }
 
   @Patch(':id')
-  async update(@Param('id') id: number, @Body() body: UpdatePerformanceDto) {
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdatePerformanceDto,
+  ) {
     return await this.performances.update(id, body);
+  }
+
+  @Delete(':id')
+  async delete(@Param('id', ParseIntPipe) id: number) {
+    return await this.performances.delete(id);
   }
 }
