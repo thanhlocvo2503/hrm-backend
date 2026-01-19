@@ -47,6 +47,7 @@ export class CreateTeamDto {
   @IsString()
   description?: string;
 
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   departmentId: number;
