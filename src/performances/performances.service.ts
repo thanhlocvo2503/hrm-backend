@@ -29,7 +29,7 @@ export class PerformancesService {
 
     const [data, count] = await Promise.all([
       this.prisma.performance.findMany({ where, skip, take: limit }),
-      this.prisma.performance.count({ where, skip, take: limit }),
+      this.prisma.performance.count({ where }),
     ]);
 
     return {

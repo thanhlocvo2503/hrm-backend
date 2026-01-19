@@ -23,7 +23,7 @@ export class JobDescriptionsService {
 
     const [data, count] = await Promise.all([
       this.prisma.jobDescription.findMany({ where, skip, take: limit }),
-      this.prisma.jobDescription.count({ where, skip, take: limit }),
+      this.prisma.jobDescription.count({ where }),
     ]);
 
     return { data, pagination: { page, limit, totalRecords: count } };

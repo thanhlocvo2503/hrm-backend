@@ -18,7 +18,6 @@ async function bootstrap() {
     .setTitle('HRM API')
     .setDescription('API documentation')
     .setVersion('1.0')
-    // nếu dùng JWT:
     .addBearerAuth()
     .build();
 
@@ -26,7 +25,7 @@ async function bootstrap() {
 
   SwaggerModule.setup('docs', app, document, {
     swaggerOptions: {
-      persistAuthorization: true, // giữ token khi refresh
+      persistAuthorization: true,
     },
   });
 
