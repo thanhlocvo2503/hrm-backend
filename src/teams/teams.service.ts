@@ -1,82 +1,40 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { plainToInstance } from 'class-transformer';
-import {
-  CreateTeamDto,
-  QueryTeamDto,
-  TeamListResponseDto,
-  TeamResponseDto,
-  UpdateTeamDto,
-} from './teams.dto';
+import { CreateTeamDto, QueryTeamDto, UpdateTeamDto } from './teams.dto';
 import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class TeamsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(dto: CreateTeamDto): Promise<TeamResponseDto> {
-    const team = await this.prisma.team.create({
-      data: {
-        name: dto.name,
-        description: dto.description,
-
-        ...(dto.departmentId && {
-          department: {
-            connect: { id: dto.departmentId },
-          },
-        }),
-
-        ...(dto.jobDescriptionId && {
-          jobDescription: {
-            connect: { id: dto.jobDescriptionId },
-          },
-        }),
-      },
-      include: {
-        department: true,
-        jobDescription: true,
-        users: true,
-      },
-    });
-
-    return plainToInstance(TeamResponseDto, team, {
-      excludeExtraneousValues: true,
-    });
+  async create(dto: CreateTeamDto) {
+    return await this.prisma.team.create({ data: dto });
   }
 
-  async update(dto: UpdateTeamDto, id: number): Promise<TeamResponseDto> {
-    const team = await this.prisma.team.update({
+  async update(dto: UpdateTeamDto, id: number) {
+    const dataExists = await this.prisma.team.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+
+    if (!dataExists) throw new NotFoundException('Team not found');
+
+    return await this.prisma.team.update({
       where: { id },
       data: dto,
     });
-
-    return plainToInstance(TeamResponseDto, team, {
-      excludeExtraneousValues: true,
-    });
   }
 
-  async findAll(query: QueryTeamDto): Promise<TeamListResponseDto> {
-    const { search, departmentId, userId, page = 1, limit = 10 } = query;
+  async findAll(query: QueryTeamDto) {
+    const { search, departmentId, page = 1, limit = 10 } = query;
 
     const where: Prisma.TeamWhereInput = {
       ...(departmentId && { departmentId }),
 
-      ...(userId && {
-        users: {
-          some: {
-            id: userId,
-          },
-        },
-      }),
-
       ...(search && {
-        OR: [
-          {
-            name: {
-              contains: search,
-            },
-          },
-        ],
+        name: {
+          contains: search,
+        },
       }),
     };
 
@@ -96,9 +54,7 @@ export class TeamsService {
     ]);
 
     return {
-      data: plainToInstance(TeamResponseDto, teams, {
-        excludeExtraneousValues: true,
-      }),
+      data: teams,
       meta: {
         page,
         limit,
@@ -107,13 +63,12 @@ export class TeamsService {
     };
   }
 
-  async findOne(id: number): Promise<TeamResponseDto> {
+  async findOne(id: number) {
     const team = await this.prisma.team.findUnique({
       where: { id },
-      include: {
-        users: true,
-        department: true,
-        jobDescription: true,
+      select: {
+        department: { select: { id: true, name: true } },
+        jobDescription: { select: { id: true, name: true } },
       },
     });
 
@@ -121,9 +76,7 @@ export class TeamsService {
       throw new NotFoundException('Team not found');
     }
 
-    return plainToInstance(TeamResponseDto, team, {
-      excludeExtraneousValues: true,
-    });
+    return team;
   }
   remove(id: number) {
     return this.prisma.team.delete({ where: { id } });

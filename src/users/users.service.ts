@@ -1,37 +1,30 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { plainToInstance } from 'class-transformer';
-import {
-  CreateUserDto,
-  UserResponseDto,
-  UpdateUserDto,
-  QueryUserDto,
-  UserListResponseDto,
-} from './user.dto';
+import { CreateUserDto, UpdateUserDto, QueryUserDto } from './user.dto';
 
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: CreateUserDto): Promise<UserResponseDto> {
-    const user = await this.prisma.user.create({ data });
-    return plainToInstance(UserResponseDto, user, {
-      excludeExtraneousValues: true,
-    });
+  async create(data: CreateUserDto) {
+    return await this.prisma.user.create({ data });
   }
 
-  async update(dto: UpdateUserDto, id: number): Promise<UserResponseDto> {
-    const user = await this.prisma.user.update({
+  async update(dto: UpdateUserDto, id: number) {
+    const dataExists = await this.prisma.user.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+
+    if (!dataExists) throw new NotFoundException('Usser not found');
+
+    return await this.prisma.user.update({
       where: { id },
       data: dto,
     });
-
-    return plainToInstance(UserResponseDto, user, {
-      excludeExtraneousValues: true,
-    });
   }
 
-  async findAll(query: QueryUserDto): Promise<UserListResponseDto> {
+  async findAll(query: QueryUserDto) {
     const { search, role, teamId, page = 1, limit = 10 } = query;
 
     const where = {
@@ -48,14 +41,20 @@ export class UsersService {
         skip: (page - 1) * limit,
         take: limit,
         orderBy: { id: 'desc' },
+        include: {
+          team: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
       }),
       this.prisma.user.count({ where }),
     ]);
 
     return {
-      data: plainToInstance(UserResponseDto, users, {
-        excludeExtraneousValues: true,
-      }),
+      data: users,
       meta: {
         page,
         limit,
@@ -64,16 +63,24 @@ export class UsersService {
     };
   }
 
-  async findOne(id: number): Promise<UserResponseDto> {
-    const user = await this.prisma.user.findUnique({ where: { id } });
+  async findOne(id: number) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      include: {
+        team: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    });
 
     if (!user) {
-      throw new NotFoundException('Team not found');
+      throw new NotFoundException('User not found');
     }
 
-    return plainToInstance(UserResponseDto, user, {
-      excludeExtraneousValues: true,
-    });
+    return user;
   }
 
   remove(id: number) {

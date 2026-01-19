@@ -11,7 +11,9 @@ import {
 } from '@nestjs/common';
 import { TeamsService } from './teams.service';
 import { CreateTeamDto, QueryTeamDto, UpdateTeamDto } from './teams.dto';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Team')
 @Controller('teams')
 export class TeamsController {
   constructor(private readonly teams: TeamsService) {}
