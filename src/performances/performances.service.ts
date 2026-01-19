@@ -74,6 +74,7 @@ export class PerformancesService {
     return this.prisma.performance.update({
       where: { id },
       data: payload,
+      select: { id: true },
     });
   }
 }

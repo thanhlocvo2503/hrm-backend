@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 // Services
@@ -5,7 +6,6 @@ import { PrismaService } from '../prisma/prisma.service';
 
 // Dto
 import { CreateJobDescriptionDto, QueryDto } from './jobDescriptions.dto';
-import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class JobDescriptionsService {
@@ -44,6 +44,7 @@ export class JobDescriptionsService {
   async update(id: number, data: CreateJobDescriptionDto) {
     const dataExists = await this.prisma.jobDescription.findUnique({
       where: { id },
+      select: { id: true },
     });
 
     if (!dataExists) throw new NotFoundException('Job description not found');
@@ -61,6 +62,9 @@ export class JobDescriptionsService {
 
     if (!dataExists) throw new NotFoundException('Job description not found');
 
-    return this.prisma.jobDescription.delete({ where: { id } });
+    return this.prisma.jobDescription.delete({
+      where: { id },
+      select: { id: true },
+    });
   }
 }
