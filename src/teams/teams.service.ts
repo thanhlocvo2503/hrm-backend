@@ -19,9 +19,13 @@ export class TeamsService {
       data: {
         name: dto.name,
         description: dto.description,
-        department: {
-          connect: { id: dto.departmentId },
-        },
+
+        ...(dto.departmentId && {
+          department: {
+            connect: { id: dto.departmentId },
+          },
+        }),
+
         ...(dto.jobDescriptionId && {
           jobDescription: {
             connect: { id: dto.jobDescriptionId },
