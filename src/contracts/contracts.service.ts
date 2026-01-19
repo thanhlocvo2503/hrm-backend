@@ -10,34 +10,17 @@ export class ContractsService {
     return this.prisma.contract.create({ data });
   }
 
-  async findAll(query: { name?: string; page: number; limit: number }) {
+  findAll(query: { name?: string; page: number; limit: number }) {
     const skip = (query.page - 1) * query.limit;
     const take = query.limit;
-
-    const [data, total] = await Promise.all([
-      this.prisma.contract.findMany({
-        where: {
-          name: query.name ? { contains: query.name } : undefined,
-        },
-        skip,
-        take,
-      }),
-      this.prisma.contract.count({
-        where: {
-          name: query.name ? { contains: query.name } : undefined,
-        },
-      }),
-    ]);
-
-    return {
-      data,
-      pagination: {
-        total,
-        page: query.page,
-        limit: query.limit,
-        totalPages: Math.ceil(total / query.limit),
-      },
+    const where = {
+      name: query.name ? { contains: query.name } : undefined,
     };
+    return this.prisma.contract.findMany({
+      where,
+      skip,
+      take,
+    });
   }
 
   findOne(id: number) {

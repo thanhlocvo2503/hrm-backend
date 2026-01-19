@@ -16,7 +16,7 @@ model User {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   teamId       Int?
-  Team         Team?         @relation(fields: [teamId], references: [id])
+  team         Team?         @relation(fields: [teamId], references: [id])
   performances Performance[]
 }
 
@@ -41,19 +41,21 @@ model Performance {
   id                   Int       @id @default(autoincrement())
   taskName             String
   taskDescription      String?
+  status               String?
   assignDate           DateTime?
   estimateCompleteDate DateTime?
   completeDate         DateTime?
-  userId               Int
-  user                 User      @relation(fields: [userId], references: [id])
+  userId               Int?
+  user                 User?      @relation(fields: [userId], references: [id])
 }
 
 model JobDescription {
   id          Int     @id @default(autoincrement())
+  name        String
   description String?
   fileUrl     String
-  teamId      Int     @unique
-  team        Team    @relation(fields: [teamId], references: [id])
+  teamId      Int?     @unique
+  team        Team?    @relation(fields: [teamId], references: [id])
 }
 
 model Contract {
