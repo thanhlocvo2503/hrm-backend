@@ -1,6 +1,16 @@
-import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
-import { CreateUserDto } from './user.dto';
+import { CreateUserDto, UpdateUserDto, QueryUserDto } from './user.dto';
 
 @Controller('users')
 export class UsersController {
@@ -11,18 +21,23 @@ export class UsersController {
     return this.users.create(body);
   }
 
+  @Put(':id')
+  update(@Body() body: UpdateUserDto, @Param('id', ParseIntPipe) id: number) {
+    return this.users.update(body, id);
+  }
+
   @Get()
-  findAll() {
-    return this.users.findAll();
+  findAll(@Query() query: QueryUserDto) {
+    return this.users.findAll(query);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.users.findOne(Number(id));
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.users.findOne(id);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.users.remove(Number(id));
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.users.remove(id);
   }
 }
