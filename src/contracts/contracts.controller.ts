@@ -1,17 +1,19 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
+  Get,
+  Param,
+  Post,
+  Put,
   Query,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { ContractsService } from './contracts.service';
 import { CreateContractDto } from './dto/create-contract.dto';
+import { QueryDto } from './dto/query.dto';
 import { UpdateContractDto } from './dto/update-contract.dto';
-
+@ApiTags('Contracts')
 @Controller('contracts')
 export class ContractsController {
   constructor(private readonly contractsService: ContractsService) {}
@@ -22,15 +24,11 @@ export class ContractsController {
   }
 
   @Get()
-  findAll(
-    @Query('name') name?: string,
-    @Query('page') page = '1',
-    @Query('limit') limit = '10',
-  ) {
+  findAll(@Query() query: QueryDto) {
     return this.contractsService.findAll({
-      name,
-      page: Number(page),
-      limit: Number(limit),
+      name: query.name,
+      page: Number(query.page),
+      limit: Number(query.limit),
     });
   }
 
@@ -39,7 +37,7 @@ export class ContractsController {
     return this.contractsService.findOne(+id);
   }
 
-  @Patch(':id')
+  @Put(':id')
   update(
     @Param('id') id: string,
     @Body() updateContractDto: UpdateContractDto,

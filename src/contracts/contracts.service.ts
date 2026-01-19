@@ -8,6 +8,7 @@ export class ContractsService {
   constructor(private readonly prisma: PrismaService) {}
   create(data: CreateContractDto) {
     return this.prisma.contract.create({ data });
+    // return data;
   }
 
   findAll(query: QueryDto) {
