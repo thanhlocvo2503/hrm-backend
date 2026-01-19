@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { CreateContractDto } from './dto/create-contract.dto';
 import { UpdateContractDto } from './dto/update-contract.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
-
+import { QueryDto } from './dto/query.dto';
 @Injectable()
 export class ContractsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -10,7 +10,7 @@ export class ContractsService {
     return this.prisma.contract.create({ data });
   }
 
-  findAll(query: { name?: string; page: number; limit: number }) {
+  findAll(query: QueryDto) {
     const skip = (query.page - 1) * query.limit;
     const take = query.limit;
     const where = {
