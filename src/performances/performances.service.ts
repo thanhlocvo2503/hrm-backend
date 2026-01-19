@@ -9,16 +9,18 @@ import {
   QueryDto,
   UpdatePerformanceDto,
 } from './performances.dto';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class PerformancesService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll({ search = '', user, page = 1, limit = 10 }: QueryDto) {
-    let where = {};
+    const where: Prisma.PerformanceWhereInput = {
+      ...(search && { taskName: { contains: search } }),
+      ...(user && { userId: user }),
+    };
 
-    if (search) where = { taskName: { contains: search } };
-    if (user) where = { userId: user };
     if (page < 1) page = 1;
     if (limit < 1) limit = 10;
 

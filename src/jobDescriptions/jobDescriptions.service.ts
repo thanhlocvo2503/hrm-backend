@@ -5,15 +5,17 @@ import { PrismaService } from '../prisma/prisma.service';
 
 // Dto
 import { CreateJobDescriptionDto, QueryDto } from './jobDescriptions.dto';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class JobDescriptionsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll({ search = '', page = 1, limit = 10 }: QueryDto) {
-    let where = {};
+    const where: Prisma.JobDescriptionWhereInput = {
+      ...(search && { name: { contains: search } }),
+    };
 
-    if (search) where = { name: { contains: search } };
     if (page < 1) page = 1;
     if (limit < 1) limit = 10;
 
