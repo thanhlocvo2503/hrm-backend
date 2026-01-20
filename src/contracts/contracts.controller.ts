@@ -22,30 +22,30 @@ export class ContractsController {
   constructor(private readonly contractsService: ContractsService) {}
 
   @Post()
-  create(@Body() createContractDto: CreateContractDto) {
-    return this.contractsService.create(createContractDto);
+  async create(@Body() createContractDto: CreateContractDto) {
+    return await this.contractsService.create(createContractDto);
   }
 
   @Get()
-  findAll(@Query() query: QueryDto) {
-    return this.contractsService.findAll(query);
+  async findAll(@Query() query: QueryDto) {
+    return await this.contractsService.findAll(query);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: number) {
-    return this.contractsService.findOne(id);
+  async findOne(@Param('id') id: number) {
+    return await this.contractsService.findOne(id);
   }
 
   @Put(':id')
-  update(
+  async update(
     @Param('id') id: number,
     @Body() updateContractDto: UpdateContractDto,
   ) {
-    return this.contractsService.update(id, updateContractDto);
+    return await this.contractsService.update(id, updateContractDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: number) {
-    return this.contractsService.remove(id);
+  async remove(@Param('id') id: number) {
+    return await this.contractsService.remove(id);
   }
 }

@@ -11,7 +11,9 @@ export class DepartmentService {
 
   findAll() {
     return this.prisma.department.findMany({
-      include: { teams: { select: { id: true, name: true } } },
+      include: {
+        teams: { select: { id: true, name: true, departmentId: true } },
+      },
     });
   }
 }

@@ -12,6 +12,9 @@ export class TeamsService {
   }
 
   async update(dto: UpdateTeamDto, id: number) {
+    console.log(dto);
+    console.log(id, 'id');
+
     const dataExists = await this.prisma.team.findUnique({
       where: { id },
       select: { id: true },

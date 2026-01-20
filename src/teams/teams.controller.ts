@@ -5,41 +5,44 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
-  Put,
   Query,
 } from '@nestjs/common';
 import { TeamsService } from './teams.service';
 import { CreateTeamDto, QueryTeamDto, UpdateTeamDto } from './teams.dto';
 import { ApiTags } from '@nestjs/swagger';
 
-@ApiTags('Team')
+@ApiTags('Teams')
 @Controller('teams')
 export class TeamsController {
   constructor(private readonly teams: TeamsService) {}
 
   @Post()
-  create(@Body() body: CreateTeamDto) {
-    return this.teams.create(body);
+  async create(@Body() body: CreateTeamDto) {
+    return await this.teams.create(body);
   }
 
-  @Put(':id')
-  update(@Body() body: UpdateTeamDto, @Param('id', ParseIntPipe) id: number) {
-    return this.teams.update(body, id);
+  @Patch(':id')
+  async update(
+    @Body() body: UpdateTeamDto,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return await this.teams.update(body, id);
   }
 
   @Get()
-  findAll(@Query() query: QueryTeamDto) {
-    return this.teams.findAll(query);
+  async findAll(@Query() query: QueryTeamDto) {
+    return await this.teams.findAll(query);
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.teams.findOne(id);
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    return await this.teams.findOne(id);
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.teams.remove(id);
+  async remove(@Param('id', ParseIntPipe) id: number) {
+    return await this.teams.remove(id);
   }
 }

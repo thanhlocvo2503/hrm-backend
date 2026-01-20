@@ -17,27 +17,30 @@ export class UsersController {
   constructor(private readonly users: UsersService) {}
 
   @Post()
-  create(@Body() body: CreateUserDto) {
-    return this.users.create(body);
+  async create(@Body() body: CreateUserDto) {
+    return await this.users.create(body);
   }
 
   @Put(':id')
-  update(@Body() body: UpdateUserDto, @Param('id', ParseIntPipe) id: number) {
-    return this.users.update(body, id);
+  async update(
+    @Body() body: UpdateUserDto,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return await this.users.update(body, id);
   }
 
   @Get()
-  findAll(@Query() query: QueryUserDto) {
-    return this.users.findAll(query);
+  async findAll(@Query() query: QueryUserDto) {
+    return await this.users.findAll(query);
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.users.findOne(id);
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    return await this.users.findOne(id);
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.users.remove(id);
+  async remove(@Param('id', ParseIntPipe) id: number) {
+    return await this.users.remove(id);
   }
 }
