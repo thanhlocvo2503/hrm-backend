@@ -92,12 +92,17 @@ export class PerformancesService {
     return this.prisma.performance.delete({ where: { id } });
   }
 
-  async totalEfficiency() {
+  async totalEfficiency(userId: number) {
+    const where: Prisma.PerformanceWhereInput = {
+      completeDate: { not: null },
+      ...(userId && { userId }),
+    };
+
+    console.log(userId);
+
     const [total, count] = await Promise.all([
       this.prisma.performance.aggregate({
-        where: {
-          completeDate: { not: null },
-        },
+        where,
         _sum: {
           efficiency: true,
         },

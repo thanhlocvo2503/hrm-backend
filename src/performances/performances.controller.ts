@@ -32,8 +32,8 @@ export class PerformancesController {
   }
 
   @Get('total-efficiency')
-  async totalEfficiency() {
-    return await this.performances.totalEfficiency();
+  async totalEfficiency(@Query() { user }: QueryDto) {
+    return await this.performances.totalEfficiency(user);
   }
 
   @Get(':id')
